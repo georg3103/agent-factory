@@ -12,12 +12,21 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
   ],
   "engines": {
     "node": ">=22"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georg3103/agent-factory.git"
+  },
+  "homepage": "https://github.com/georg3103/agent-factory#readme",
+  "bugs": {
+    "url": "https://github.com/georg3103/agent-factory/issues"
+  },
   "author": "George Mkrtchyan <gnmkrtchyan@gmail.com>",
   "keywords": [
     "llm",
