@@ -1,11 +1,13 @@
 # llm-agent-factory
 
-> Typed framework for **durable LLM agents** — a pipeline builder with compile-time contracts, an FSM engine, crash-safe checkpoints, and adapters for headless CLI providers (Claude Code, Codex CLI).
+> Typed framework for **durable LLM agents** — a pipeline builder with compile-time contracts, an FSM engine, crash-safe checkpoints, and adapters for headless CLI providers (Claude Code, Codex CLI). **Runs on your existing subscription — no API keys.**
 
 [![npm version](https://img.shields.io/npm/v/llm-agent-factory.svg)](https://www.npmjs.com/package/llm-agent-factory)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
 [![types: TypeScript](https://img.shields.io/badge/types-TypeScript-3178c6.svg)](https://www.typescriptlang.org)
+
+**Subscription-based, not API-key-based.** Agents run through the CLI tools you already pay for — **Claude Code** (Pro/Max) and **Codex CLI** (ChatGPT Plus/Pro) — driven headlessly. There is no `ANTHROPIC_API_KEY`/`OPENAI_API_KEY` to provision and no per-token billing: usage draws on your subscription's limits, and the built-in usage-limit waiting resumes runs when the window resets.
 
 **State machine, not prompt chain.** You assemble a pipeline from typed nodes; it compiles into a finite state machine that owns *all* control flow. The LLM reasons only inside LLM nodes — it never chooses transitions. Every step is checkpointed, so a crashed or rate-limited run resumes exactly where it stopped without re-paying for completed LLM calls.
 
@@ -185,7 +187,7 @@ const opus = new Claude({ model: 'opus', effort: 'high', cwd: repoRoot });
 const codex = new Codex({ model: 'gpt-5-codex', permissions: { mode: 'workspace-write' }, cwd: repoRoot });
 ```
 
-- `Claude` drives headless **Claude Code** (`claude -p`), `Codex` drives **Codex CLI** (`codex exec`) — both work on a subscription, no API key.
+- `Claude` drives headless **Claude Code** (`claude -p`), `Codex` drives **Codex CLI** (`codex exec`) — both authenticate through the CLI's own login (your subscription), so the framework never touches an API key.
 - The provider-neutral `LlmPermissions` is translated per adapter (claude → allowed/disallowed tools; codex → sandbox/writable roots); `effort` likewise.
 - `invokeWithArtifacts()` wraps a call with prompt/response artifacts, per-provider session affinity, and a **wait-for-usage-limit loop** with cheap probing and silent-stall protection.
 - `parseStructured()` extracts the last ` ```json ` block and validates it with your zod schema.
