@@ -64,6 +64,10 @@ export const updateRunsIndex = async <E extends RunsIndexEntryBase>(
 ): Promise<void> => {
   const indexPath = join(runsRoot, RUNS_INDEX_FILE);
 
+  // The lock directory lives next to the index — the runs root must exist
+  // before the first entry is ever written.
+  await mkdir(runsRoot, { recursive: true });
+
   // Lock around the whole read-modify-write section: without it, concurrent
   // processes (batch workers, a resume-run next to a batch) lose each other's entries.
   await withFileLock(indexPath, async () => {

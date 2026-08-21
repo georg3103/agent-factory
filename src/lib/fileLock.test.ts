@@ -64,4 +64,12 @@ describe('withFileLock', () => {
       withFileLock(path, async () => 'never', { timeoutMs: 150, staleMs: 60_000 })
     ).rejects.toThrow('Timed out waiting for file lock');
   });
+
+  it('fails fast instead of spinning when the parent directory does not exist', async () => {
+    const path = join(await mkdtemp(join(tmpdir(), 'file-lock-')), 'missing-dir', 'index.json');
+
+    await expect(
+      withFileLock(path, async () => 'never', { timeoutMs: 60_000 })
+    ).rejects.toThrow(/ENOENT/);
+  });
 });

@@ -39,7 +39,13 @@ export const withFileLock = async <T>(
     try {
       await mkdir(lockDir);
       break;
-    } catch {
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        // The lock's parent directory does not exist — no retry can ever
+        // succeed, and retrying used to spin forever. Surface it.
+        throw error;
+      }
+
       try {
         const info = await stat(lockDir);
 
@@ -51,8 +57,8 @@ export const withFileLock = async <T>(
           continue;
         }
       } catch {
-        // The lock vanished between mkdir and stat — retry immediately.
-        continue;
+        // The lock vanished between mkdir and stat — retry, but stay bounded:
+        // fall through to the shared deadline check below.
       }
 
       if (Date.now() >= deadline) {

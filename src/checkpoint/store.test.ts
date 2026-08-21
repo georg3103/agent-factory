@@ -2,7 +2,13 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { CHECKPOINT_FILE, loadCheckpoint, saveCheckpoint } from './store.js';
+import {
+  CHECKPOINT_FILE,
+  loadCheckpoint,
+  readRunsIndex,
+  saveCheckpoint,
+  updateRunsIndex,
+} from './store.js';
 
 import type { Checkpoint, RunContextCore } from '../fsm/types.js';
 
@@ -76,5 +82,15 @@ describe('checkpoint store', () => {
     );
 
     await expect(loadCheckpoint(dir)).rejects.toThrow('Unsupported checkpoint version');
+  });
+
+  it('updateRunsIndex creates a missing runs root instead of hanging on the lock', async () => {
+    const runsRoot = join(dir, 'not', 'created', 'yet');
+
+    await updateRunsIndex(runsRoot, { runId: 'run-1', startedAt: '2026-01-01T00:00:00Z' });
+
+    expect(await readRunsIndex(runsRoot)).toEqual([
+      { runId: 'run-1', startedAt: '2026-01-01T00:00:00Z' },
+    ]);
   });
 });
