@@ -1,4 +1,4 @@
-import type { output, ZodTypeAny } from 'zod';
+import type { output, ZodType } from 'zod';
 
 /**
  * Structured LLM output — a provider-agnostic contract: a model from any
@@ -23,7 +23,7 @@ export type ParsedStructured<T> = { ok: true; data: T } | { ok: false; error: st
  * glued to the input side — and the normalized `null` leaked into the result
  * type. `output<S>` takes exactly what the schema produces after transforms.
  * */
-export const parseStructured = <S extends ZodTypeAny>(
+export const parseStructured = <S extends ZodType>(
   schema: S,
   text: string
 ): ParsedStructured<output<S>> => {

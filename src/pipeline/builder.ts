@@ -20,7 +20,17 @@ export interface RepairOpts extends NodeOpts {
   budget: number;
 }
 
-type Missing<Req, Ctx> = Exclude<keyof Req, keyof Ctx>;
+/**
+ * Drops index signatures, keeping only the named keys. zod 4 infers
+ * `z.object({})` as `Record<string, never>`: as a requirement it would ask
+ * for every string key, folded into the context it would turn every field
+ * into `never`. An empty object schema means "no keys", so it becomes `{}`.
+ * */
+export type KnownKeys<T> = {
+  [K in keyof T as string extends K ? never : number extends K ? never : symbol extends K ? never : K]: T[K];
+};
+
+type Missing<Req, Ctx> = Exclude<keyof KnownKeys<Req>, keyof Ctx>;
 
 /**
  * Connection type error: intersecting with it breaks assignability, and the
@@ -120,7 +130,7 @@ export interface GateBuilder<Ctx extends object> {
 
 /**
  * The builder carries an accumulating Ctx generic ("what has been provided so far"):
- * each .then() returns PipelineBuilder<Ctx & Prov>, and the next node's requires
+ * each .then() returns PipelineBuilder<Ctx & KnownKeys<Prov>>, and the next node's requires
  * is checked by the compiler against the accumulated context.
  * A node's settings keys go directly into opts next to model/retries —
  * the compiler rejects a key absent from the node's settings schema.
@@ -129,7 +139,7 @@ export interface PipelineBuilder<Ctx extends object> {
   then<Req extends object, Prov extends object, Set extends object = object>(
     node: Connectable<NodeDef<Req, Prov, Set>, Req, Ctx>,
     opts?: NodeOpts & Set
-  ): PipelineBuilder<Ctx & Prov>;
+  ): PipelineBuilder<Ctx & KnownKeys<Prov>>;
   /**
    * Quality gate: a chain of checks (they do not extend Prov). A failing check
    * (reason: repair) routes to the repair node; its success returns to the
@@ -146,7 +156,7 @@ export interface PipelineBuilder<Ctx extends object> {
    * */
   use<FReq extends object, FOut extends object>(
     fragment: Connectable<PipelineFragment<FReq, FOut>, FReq, Ctx>
-  ): PipelineBuilder<Ctx & FOut>;
+  ): PipelineBuilder<Ctx & KnownKeys<FOut>>;
   build(): Pipeline;
 }
 
@@ -169,13 +179,13 @@ export interface FragmentBuilder<Req extends object, Ctx extends object> {
   then<R extends object, Prov extends object, Set extends object = object>(
     node: Connectable<NodeDef<R, Prov, Set>, R, Ctx>,
     opts?: NodeOpts & Set
-  ): FragmentBuilder<Req, Ctx & Prov>;
+  ): FragmentBuilder<Req, Ctx & KnownKeys<Prov>>;
   gate<const Checks extends readonly GateCheckArg[]>(
     ...checks: ValidatedChecks<Checks, Ctx>
   ): FragmentGateBuilder<Req, Ctx>;
   use<FReq extends object, FOut extends object>(
     fragment: Connectable<PipelineFragment<FReq, FOut>, FReq, Ctx>
-  ): FragmentBuilder<Req, Ctx & FOut>;
+  ): FragmentBuilder<Req, Ctx & KnownKeys<FOut>>;
   build(): PipelineFragment<Req, Ctx>;
 }
 

@@ -91,3 +91,26 @@ describe('fragment type contracts', () => {
     expect(pipeline.hash).toHaveLength(40);
   });
 });
+
+describe('zod 4: an empty object schema means "no keys"', () => {
+  it('a z.object({}) provides does not block the next node from reading earlier keys', () => {
+    const pipeline = definePipeline<{ task: string }>('zod4', 'task')
+      .then(alphaNode)
+      .then(betaNode)
+      .then(gammaNode)
+      .then(checkNode)
+      .build();
+
+    expect(pipeline.entries.map((entry) => entry.node.name)).toEqual(['ALPHA', 'BETA', 'GAMMA', 'CHECK']);
+  });
+
+  it('settings keys are read from a zod 4 object schema', async () => {
+    const { zodObjectKeys } = await import('./node.js');
+
+    expect(zodObjectKeys(z.object({ waitLimit: z.boolean(), depth: z.number() }))).toEqual([
+      'waitLimit',
+      'depth',
+    ]);
+    expect(zodObjectKeys(z.string())).toEqual([]);
+  });
+});

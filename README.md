@@ -46,10 +46,10 @@ definePipeline() ──► compilePipeline() ──► StateMachine.run()
 ## Installation
 
 ```bash
-npm install llm-agent-factory zod
+npm install llm-agent-factory zod@4
 ```
 
-Requires **Node.js ≥ 22**. Pure ESM. `zod` is a peer dependency — node contracts are *your* zod schemas, so the instance must be shared.
+Requires **Node.js ≥ 22**. Pure ESM. `zod` 4 is a peer dependency — node contracts are *your* zod schemas, so the instance must be shared. An empty `z.object({})` means "no keys" in both `requires` and `provides`.
 
 ## Quick start
 
